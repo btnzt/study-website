@@ -6,13 +6,20 @@ const navigation = document.querySelector("#navigation");
 function closeMenu() {
   navigation.classList.remove("open");
   menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-label", "メニューを開く");
 }
 
 menuButton.addEventListener("click", () => {
-  menuButton.setAttribute("aria-expanded", String(navigation.classList.toggle("open")));
+  const open = navigation.classList.toggle("open");
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "メニューを閉じる" : "メニューを開く");
 });
 navigation.addEventListener("click", (event) => {
-  if (event.target.closest("a")) closeMenu();
+  const link = event.target.closest("a");
+  if (link) {
+    closeMenu();
+    if (link.getClientRects().length === 0) menuButton.focus();
+  }
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && navigation.classList.contains("open")) {
@@ -117,5 +124,46 @@ if (inquiry) {
     reviewStep.removeAttribute("aria-current");
     inputStep.setAttribute("aria-current", "step");
     (serviceChoices.find((choice) => choice.checked) || serviceChoices[0]).focus();
+  });
+}
+
+const newsFilters = document.querySelectorAll("[data-news-filter]");
+if (newsFilters.length) {
+  const entries = Array.from(document.querySelectorAll("[data-news-kind]"));
+  const count = document.querySelector("#news-count");
+  newsFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.newsFilter;
+      newsFilters.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
+      const visible = entries.filter((entry) => {
+        entry.hidden = filter !== "all" && filter !== entry.dataset.newsKind;
+        return !entry.hidden;
+      });
+      count.textContent = visible.length + "件のお知らせ";
+    });
+  });
+}
+
+const photoDialog = document.querySelector("#photo-dialog");
+if (photoDialog) {
+  const controls = document.querySelectorAll("[data-picture]");
+  controls.forEach((button) => {
+    button.addEventListener("click", () => {
+      controls.forEach((choice) => {
+        const active = choice === button;
+        choice.setAttribute("aria-pressed", String(active));
+        document.getElementById("picture-" + choice.dataset.picture).hidden = !active;
+      });
+    });
+  });
+
+  const enlargedPhoto = photoDialog.querySelector("img");
+  document.querySelectorAll("[data-enlarge]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const photo = button.querySelector("img");
+      enlargedPhoto.src = photo.currentSrc || photo.src;
+      enlargedPhoto.alt = photo.alt;
+      photoDialog.showModal();
+    });
   });
 }
