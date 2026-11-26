@@ -1,0 +1,2 @@
+/* Ensure controls hidden by the local UI script stay hidden when source CSS sets display. */
+[hidden] { display: none !important; }
